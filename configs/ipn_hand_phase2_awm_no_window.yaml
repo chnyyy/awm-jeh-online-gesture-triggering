@@ -1,0 +1,100 @@
+﻿# AWM ablation: remove window marginalization, keep warm-start/replay protocol.
+
+model:
+  name: "AWM-JEH"
+  feature_extractor: "resnet18"
+  feature_dim: 256
+  temporal_encoder: "causal_tcn"
+  tcn_channels: [256, 256, 256]
+  tcn_kernel_size: 3
+  tcn_dropout: 0.2
+  num_classes: 13
+  evidence_decay: 0.9
+  use_activation: true
+  use_progress: true
+  use_trigger: true
+  use_evidence: true
+  activation_gated_evidence_reset: false
+  num_phases: 4
+
+loss:
+  lambda_cls: 1.0
+  lambda_act: 0.8
+  lambda_prog: 0.3
+  lambda_trig: 1.0
+  lambda_stable: 0.1
+  lambda_early: 0.2
+  lambda_decision_risk: 0.0
+  trigger_objective: "joint_evidence_hazard"
+  awm_window_start: 0.25
+  awm_window_end: 0.65
+  awm_background_focal_gamma: 2.0
+  class_weighting: "none"
+
+training:
+  epochs: 5
+  batch_size: 1
+  learning_rate: 0.00005
+  weight_decay: 0.0001
+  optimizer: "adam"
+  scheduler: "cosine"
+  warmup_epochs: 1
+  gradient_clip: 1.0
+  seed: 42
+  num_workers: 0
+  pin_memory: true
+  checkpoint_interval: 1
+  freeze_classification_epochs: 1
+  classification_replay_interval: 4
+  classification_replay_batch_size: 1
+  classification_replay_weight: 0.5
+
+data:
+  dataset: "ipn_hand"
+  data_root: "./datasets"
+  modality: "rgb"
+  image_size: 112
+  num_frames: 16
+  frame_interval: 2
+  temporal_stride: 1
+  augmentation: true
+  horizontal_flip: false
+  train_observation_ratios: [0.2, 0.4, 0.6, 0.8, 1.0, 1.0]
+  allow_synthetic_missing: false
+  training_protocol: "continuous"
+  stream_construction:
+    use_real_streams: true
+    seed: 42
+    num_gestures_per_stream: 3
+    idle_duration_range: [8, 24]
+    non_gesture_ratio: 0.5
+    trigger_progress: 0.5
+    real_streams:
+      num_frames: 512
+      frame_stride: 4
+
+evaluation:
+  tau_activation: 0.5
+  tau_trigger: 0.5
+  tau_confidence: 0.5
+  use_activation_gate: true
+  use_trigger_gate: true
+  use_confidence_gate: true
+  delay_score_weight: 0.1
+  protocols: ["continuous"]
+  partial_ratios: [0.2, 0.4, 0.6, 0.8, 1.0]
+  cooldown_frames: 10
+  min_trigger_frames: 1
+  class_smoothing_frames: 1
+  min_gesture_duration: 5
+  iou_threshold: 0.5
+
+paths:
+  checkpoints: "./checkpoints/ipn_hand_phase2_awm_no_window"
+  logs: "./logs/ipn_hand_phase2_awm_no_window"
+  results: "./results/ipn_hand_phase2_awm_no_window"
+  tensorboard: "./runs/ipn_hand_phase2_awm_no_window"
+
+device: "cuda"
+mixed_precision: true
+compile_model: false

@@ -1,0 +1,99 @@
+﻿model:
+  name: AWM-JEH
+  feature_extractor: resnet18
+  feature_dim: 256
+  temporal_encoder: causal_tcn
+  tcn_channels:
+  - 256
+  - 256
+  - 256
+  tcn_kernel_size: 3
+  tcn_dropout: 0.2
+  num_classes: 12
+  evidence_decay: 0.9
+  use_activation: true
+  use_progress: true
+  use_trigger: true
+  use_evidence: true
+  num_phases: 4
+  input_channels: 6
+loss:
+  lambda_cls: 1.0
+  lambda_act: 0.5
+  lambda_prog: 0.3
+  lambda_trig: 0.5
+  lambda_stable: 0.1
+  lambda_early: 0.2
+  class_weighting: none
+training:
+  epochs: 15
+  batch_size: 16
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  optimizer: adam
+  scheduler: cosine
+  warmup_epochs: 1
+  gradient_clip: 1.0
+  seed: 42
+  num_workers: 2
+  pin_memory: true
+  prefetch_factor: 2
+data:
+  dataset: briareo
+  data_root: ./datasets
+  modality: rgb_depth
+  image_size: 112
+  spatial_crop: center
+  num_frames: 16
+  frame_interval: 2
+  temporal_stride: 1
+  augmentation: true
+  horizontal_flip: false
+  train_observation_ratios:
+  - 0.2
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  allow_synthetic_missing: false
+  training_protocol: clip
+  stream_construction:
+    use_real_streams: false
+    num_gestures_per_stream: 5
+    idle_duration_range:
+    - 10
+    - 30
+    non_gesture_ratio: 0.3
+    trigger_progress: 0.5
+evaluation:
+  tau_activation: 0.5
+  tau_trigger: 0.5
+  tau_confidence: 0.5
+  use_activation_gate: true
+  use_trigger_gate: true
+  use_confidence_gate: true
+  delay_score_weight: 0.1
+  protocols:
+  - offline
+  - partial
+  - continuous
+  partial_ratios:
+  - 0.2
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  cooldown_frames: 15
+  min_gesture_duration: 8
+  iou_threshold: 0.5
+paths:
+  checkpoints: ./checkpoints/briareo_rgb_depth_phase1_center_crop
+  logs: ./logs/briareo_rgb_depth_phase1_center_crop
+  results: ./results/briareo_rgb_depth_phase1_center_crop
+  tensorboard: ./runs/briareo_rgb_depth_phase1_center_crop
+device: cuda
+mixed_precision: true
+compile_model: false

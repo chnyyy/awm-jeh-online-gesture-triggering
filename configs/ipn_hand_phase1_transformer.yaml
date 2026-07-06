@@ -1,0 +1,90 @@
+﻿# IPN Hand Phase 1: causal Transformer warm-start for stronger temporal-backbone baseline.
+
+model:
+  name: "AWM-JEH"
+  feature_extractor: "resnet18"
+  feature_dim: 256
+  temporal_encoder: "causal_transformer"
+  tcn_channels: [256, 256, 256]
+  transformer_heads: 8
+  tcn_kernel_size: 3
+  tcn_dropout: 0.2
+  num_classes: 13
+  evidence_decay: 0.9
+  use_activation: true
+  use_progress: true
+  use_trigger: true
+  use_evidence: true
+  activation_gated_evidence_reset: false
+  num_phases: 4
+
+loss:
+  lambda_cls: 1.0
+  lambda_act: 0.5
+  lambda_prog: 0.3
+  lambda_trig: 0.5
+  lambda_stable: 0.1
+  lambda_early: 0.2
+  class_weighting: "sqrt_inverse_freq"
+
+training:
+  epochs: 5
+  batch_size: 16
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  optimizer: "adam"
+  scheduler: "cosine"
+  warmup_epochs: 1
+  gradient_clip: 1.0
+  seed: 42
+  num_workers: 0
+  pin_memory: true
+  checkpoint_interval: 1
+
+data:
+  dataset: "ipn_hand"
+  data_root: "./datasets"
+  modality: "rgb"
+  image_size: 112
+  num_frames: 16
+  frame_interval: 2
+  temporal_stride: 1
+  augmentation: true
+  horizontal_flip: false
+  train_observation_ratios: [0.2, 0.4, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0]
+  allow_synthetic_missing: false
+  training_protocol: "clip"
+  stream_construction:
+    use_real_streams: true
+    seed: 42
+    num_gestures_per_stream: 5
+    idle_duration_range: [10, 30]
+    non_gesture_ratio: 0.3
+    trigger_progress: 0.5
+    real_streams:
+      num_frames: 512
+      frame_stride: 4
+
+evaluation:
+  tau_activation: 0.5
+  tau_trigger: 0.5
+  tau_confidence: 0.5
+  use_activation_gate: true
+  use_trigger_gate: true
+  use_confidence_gate: true
+  delay_score_weight: 0.1
+  protocols: ["offline", "partial", "continuous"]
+  partial_ratios: [0.2, 0.4, 0.6, 0.8, 1.0]
+  cooldown_frames: 15
+  min_gesture_duration: 8
+  iou_threshold: 0.5
+
+paths:
+  checkpoints: "./checkpoints/ipn_hand_phase1_transformer"
+  logs: "./logs/ipn_hand_phase1_transformer"
+  results: "./results/ipn_hand_phase1_transformer"
+  tensorboard: "./runs/ipn_hand_phase1_transformer"
+
+device: "cuda"
+mixed_precision: true
+compile_model: false

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the associated paper."
+title: "Window-Marginalized Evidence Hazards for Class-Aware Online Gesture Triggering"
+authors:
+  - family-names: Shu
+    given-names: Lei
+    email: sleker@163.com
+  - family-names: Cheng
+    given-names: Hao
+    email: 1305478798@qq.com
+    orcid: "https://orcid.org/0009-0005-5472-0016"
+year: 2026
+license: MIT
